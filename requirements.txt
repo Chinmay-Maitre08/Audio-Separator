@@ -1,0 +1,7 @@
+# Audio separation
+demucs>=4.0.0
+
+# Audio utilities (installed automatically with demucs)
+# torch, torchaudio, numpy — pulled in as demucs dependencies
+
+# NO PyQt6 — GUI uses tkinter (built into Python, no install needed)
