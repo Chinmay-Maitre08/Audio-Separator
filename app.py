@@ -1,17 +1,14 @@
 import sys
-import os
-from PyQt6.QtWidgets import QApplication
-from gui.main_window import MainWindow
+
+try:
+    from gui.main_window import MainWindow
+except ImportError as e:
+    print(f"Error importing GUI dependencies: {e}")
+    sys.exit(1)
 
 def main():
-    app = QApplication(sys.argv)
-    app.setApplicationName("SoundSplit")
-    app.setStyle("Fusion")
-    
     window = MainWindow()
-    window.show()
-    
-    sys.exit(app.exec())
+    window.mainloop()
 
 if __name__ == "__main__":
     main()

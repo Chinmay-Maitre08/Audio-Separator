@@ -81,7 +81,8 @@ class SeparationWorker(threading.Thread):
             )
 
             fake_pct = 15
-            for line in proc.stdout:
+            output_iter = proc.stdout if proc.stdout is not None else []
+            for line in output_iter:
                 line = line.strip()
                 if line:
                     self.progress.emit(line)
