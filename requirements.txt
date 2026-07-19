@@ -1,5 +1,8 @@
 # Audio separation
 demucs>=4.0.0
+numpy
+soundfile
+imageio-ffmpeg
 
 # Audio utilities (installed automatically with demucs)
 # torch, torchaudio, numpy — pulled in as demucs dependencies

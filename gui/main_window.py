@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from core.separator import SeparationWorker, MODELS, STEM_LABELS
+from gui.waveform_view import WaveformView
 
 STEM_ICONS = {
     "vocals": "🎤", "drums": "🥁", "bass": "🎸",
@@ -47,6 +48,9 @@ class MainWindow(tk.Tk):
         self._output_dir = str(Path.home() / "SoundSplit_Output")
         self._worker = None
         self._build_ui()
+        self.bind_all("<MouseWheel>", self._on_mousewheel)
+        self.bind_all("<Button-4>", self._on_mousewheel)
+        self.bind_all("<Button-5>", self._on_mousewheel)
 
     # ── UI ──────────────────────────────────────────────────────────────────
 
@@ -77,6 +81,10 @@ class MainWindow(tk.Tk):
         self._drop_lbl.pack(fill="x")
         self._drop_lbl.bind("<Button-1>", lambda _: self._browse_file())
         self._drop_frame.bind("<Button-1>", lambda _: self._browse_file())
+
+        # Waveform Preview
+        self._input_waveform = WaveformView(root, bg=SURFACE, fg=ACCENT, height=64)
+        self._input_waveform.pack(fill="x", pady=(4, 12))
 
         # Model row
         mrow = tk.Frame(root, bg=BG)
@@ -198,6 +206,7 @@ class MainWindow(tk.Tk):
             self._drop_frame.configure(highlightbackground=ACCENT)
             self._split_btn.configure(state="normal")
             self._log_msg(f"Loaded: {path}")
+            self._input_waveform.load_async(path)
 
     def _on_model_changed(self, _event=None):
         info = MODELS[self._model_var.get()]
@@ -300,3 +309,42 @@ class MainWindow(tk.Tk):
                   bg=SURFACE, fg=TEXT, relief="flat", padx=10, pady=4,
                   font=("Segoe UI", 10), cursor="hand2",
                   highlightthickness=1, highlightbackground=BORDER).pack(side="left")
+
+        # Visual waveform preview for the stem
+        if "vocals" in stem_key:
+            wave_color = ACCENT
+        elif "drums" in stem_key:
+            wave_color = ACCENT2
+        elif "bass" in stem_key:
+            wave_color = SUCCESS
+        elif "guitar" in stem_key:
+            wave_color = "#f7a35c"
+        elif "piano" in stem_key:
+            wave_color = "#8085e9"
+        else:
+            wave_color = TEXT
+
+        wave_view = WaveformView(card, bg=SURFACE, fg=wave_color, height=40)
+        wave_view.pack(fill="x", padx=14, pady=(0, 10))
+        wave_view.load_async(file_path)
+
+    def _on_mousewheel(self, event):
+        try:
+            widget = self.winfo_containing(event.x_root, event.y_root)
+        except Exception:
+            widget = None
+
+        if widget == self._log:
+            if event.num == 4:
+                self._log.yview_scroll(-1, "units")
+            elif event.num == 5:
+                self._log.yview_scroll(1, "units")
+            else:
+                self._log.yview_scroll(int(-1 * (event.delta / 120)), "units")
+        else:
+            if event.num == 4:
+                self._canvas.yview_scroll(-1, "units")
+            elif event.num == 5:
+                self._canvas.yview_scroll(1, "units")
+            else:
+                self._canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
