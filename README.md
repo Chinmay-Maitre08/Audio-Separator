@@ -1,4 +1,4 @@
-# SoundSplit 🎵
+# SoundSplice 🎵
 
 **Isolate any stem from any MP3 — vocals, drums, bass, guitar, piano — with a single click.**
 
